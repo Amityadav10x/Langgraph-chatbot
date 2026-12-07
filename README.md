@@ -1,85 +1,50 @@
-Multi-Agentic AI Orchestrator with LangGraph
-A modular, scalable AI Agent architecture built using LangGraph. This project demonstrates the evolution from a simple chatbot to a sophisticated agentic system capable of autonomous tool use, grounded knowledge retrieval (RAG), and human-governed safety protocols.
+# LangGraph chatbot experiments
 
-🚀 Key Features
-Agentic Reasoning Loop: Implements the ReAct (Reasoning + Acting) pattern using ToolNode and ToolsCondition to allow the LLM to autonomously decide when to execute external actions.
+A collection of Python and Streamlit examples exploring conversation memory, streaming, tool calls and PDF retrieval with local Ollama models.
 
-Modular Subgraphs: Architecture broken down into independent, reusable subgraphs to ensure Failure Isolation and State Separation. Features a dedicated Translation Subgraph for multi-language handoffs.
+## 🚀 Start with the basic chat
 
-Model Context Protocol (MCP): A decoupled tool integration layer that uses a standardized "handshake" to connect with local and remote servers, reducing technical debt and integration fatigue.
+Install Python and Ollama, start Ollama, then run these commands in a fresh Python environment.
 
-Agentic RAG (Retrieval-Augmented Generation): High-precision document retrieval using FAISS vector storage. The agent treats the retriever as a tool, deciding when to search private data versus general knowledge.
+```bash
+git clone https://github.com/Amityadav10x/Langgraph-chatbot.git
+cd Langgraph-chatbot
+python -m pip install streamlit langgraph langchain-core langchain-ollama
+ollama pull phi3
+python -m streamlit run streamlit_frontend.py
+```
 
-Human-in-the-Loop (HITL): Safety-first design featuring State-Persistent Interrupts. High-stakes actions are paused for human approval or correction before execution.
+Ask a question and follow up in the same conversation. The basic backend stores messages in memory, so restarting the process clears that state. It also runs a sample greeting when imported.
 
-Async Execution Layer: Fully refactored for non-blocking operations using async/await and aiosqlite for persistent state management.
+## 📂 Choose an example
 
-🏗️ Architecture
-The system is built on a Cyclic Graph architecture, moving away from linear chains to allow the agent to self-correct and iterate on tool outputs.
+| Example | Entry point | Implementation |
+| --- | --- | --- |
+| Basic chat | [Streamlit UI](streamlit_frontend.py) | [Graph and in-memory checkpoints](langgraph_backend.py) |
+| Streaming and threads | [Threaded UI](streaming_frontend_threading.py) | Reuses the basic graph |
+| Tools and saved sessions | [Database UI](streamlit_frontend_database.py) | [Tool routing and SQLite](langgraph_tool_backend.py) |
+| PDF retrieval | [Document chat UI](langgraph_rag_frontend.py) | [PDF ingestion, FAISS and retrieval tools](langgraph_rag_backend.py) |
+| Human interaction | [Frontend](hitl_frontend.py) | [Backend](hitl_backend.py) |
+| Model Context Protocol | [MCP client](chatbot_mcp.py) | [Math server](math_server.py) |
 
-Input Node: Captures user intent and hydrates the global state.
+## 🛠️ Explore PDF retrieval
 
-Reasoning Node (Ollama): Processes the state and generates either a final response or a tool call.
+The retrieval example uses `mxbai-embed-large` for embeddings and `phi3` for chat. Install the additional dependencies and launch the document interface.
 
-Router (ToolsCondition): Determines the next path based on the LLM's output.
+```bash
+python -m pip install langgraph-checkpoint-sqlite langchain-community langchain-text-splitters faiss-cpu pypdf python-dotenv requests ddgs duckduckgo-search
+ollama pull mxbai-embed-large
+python -m streamlit run langgraph_rag_frontend.py
+```
 
-Execution Engine (ToolNode / Subgraphs): Performs the action (Search, Math, RAG, or Subgraph workflows) and returns results to the LLM for synthesis.
+Use a short PDF with an easily checked passage. Ask a question about the passage and compare the answer with the source. Tool execution depends on the installed model and integrations supporting tool calls. Package versions are unpinned.
 
-🛠️ Tech Stack
-Orchestration: LangGraph, LangChain
+## 🏗️ How the graph works
 
-LLM Engine: Ollama (Phi-3 / Qwen)
+The basic graph passes the message history to Ollama and appends the response. In the tool-enabled examples, conditional routing can send a tool request to a tool node and feed the result back into the conversation. SQLite checkpoints support saved conversation state. The MCP example has separate client and server dependencies and configuration.
 
-Vector Database: FAISS
+[License](LICENSE)
 
-Database (Persistence): aiosqlite
+---
 
-Frontend: Streamlit
-
-Protocols: MCP (Model Context Protocol)
-
-📦 Setup & Installation
-Clone the repository:
-
-Bash
-git clone https://github.com/your-username/langgraph-agentic-ai.git
-cd langgraph-agentic-ai
-Install dependencies:
-
-Bash
-pip install -r requirements.txt
-
-
-3.  **Local LLM Setup:**
-    Ensure **Ollama** is running locally with the required models:
-    ```bash
-    ollama run phi3
-    ```
-
-4.  **Run the Application:**
-    ```bash
-    streamlit run app.py
-    ```
-
-## 📂 Project Structure
-```text
-├── agents/
-│   ├── parent_graph.py      # Core orchestration logic
-│   └── subgraphs/           # Modular agents (Translator, Searcher, etc.)
-├── tools/
-│   ├── mcp_client.py        # Model Context Protocol integration
-│   └── rag_tool.py          # FAISS retriever logic
-├── state/
-│   └── checkpoint_db.py     # Async persistence with aiosqlite
-└── app.py                   # Streamlit UI
-💡 Engineering Insights
-State Hydration: Every node in the graph contributes to a unified state, allowing for complex multi-turn reasoning.
-
-Decoupled Tools: By moving tool logic to MCP servers, the core agent remains lightweight and resilient to API changes.
-
-Observability: The modular design allows for granular tracing of each subgraph execution, making debugging significantly easier as the system grows.
-
-
-Amit Yadav
-
-Data & AI Analyst | AI Engineering Learning Journey
+**Amit Yadav** · [Portfolio](https://amityadav-portfolio.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/yadavamit10x) · [GitHub](https://github.com/Amityadav10x)
